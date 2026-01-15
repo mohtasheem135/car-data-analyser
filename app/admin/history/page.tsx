@@ -21,7 +21,7 @@ export default function HistoryPage() {
           <Link href="/admin/scraper" className="text-blue-600 mb-2 block text-sm hover:underline">← Back to Scraper</Link>
           <h1 className="text-3xl font-black italic">📜 SYSTEM HISTORY</h1>
         </div>
-        <button 
+        <button
           onClick={refresh}
           className="bg-white border px-6 py-2 rounded-xl shadow-sm hover:bg-gray-50 font-bold transition active:scale-95"
         >
@@ -54,10 +54,9 @@ export default function HistoryPage() {
               <tr key={job.id} className="hover:bg-blue-50/30 transition group">
                 <td className="p-4 font-mono font-bold text-gray-400 group-hover:text-blue-600">#{job.id}</td>
                 <td className="p-4">
-                  <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase border ${
-                    job.status === 'completed' ? 'bg-green-50 border-green-200 text-green-700' : 
-                    job.status === 'failed' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-blue-50 border-blue-200 text-blue-700'
-                  }`}>
+                  <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase border ${job.status === 'completed' ? 'bg-green-50 border-green-200 text-green-700' :
+                      job.status === 'failed' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-blue-50 border-blue-200 text-blue-700'
+                    }`}>
                     {job.status}
                   </span>
                 </td>
@@ -69,7 +68,7 @@ export default function HistoryPage() {
                   {calculateDuration(job.start_time, job.end_time)}
                 </td>
                 <td className="p-4 text-right">
-                  <Link 
+                  <Link
                     href={`/admin/history/${job.id}`}
                     className="bg-gray-900 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-600 transition"
                   >

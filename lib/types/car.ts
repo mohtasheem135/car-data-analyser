@@ -17,7 +17,7 @@ export interface CarDetails {
   model: string;
   year: number;
   city: string;
-  job_id: string | null;
+  job_id: number | null;
   // ... any other fields from your 'cars' table
 }
 
@@ -28,7 +28,7 @@ export interface PriceSnapshot {
   rating: number;
   completed_trips: number;
   scraped_at: string;
-  job_id: string | null;
+  job_id: number | null;
 }
 
 export interface CarFullProfile {
@@ -60,4 +60,10 @@ export interface CarDetails {
 export interface CarFullProfile {
   details: CarDetails;
   history: PriceSnapshot[];
+}
+
+export interface CarFilters {
+  make?: string;
+  city?: string;
+  minRating?: number;
 }

@@ -1,20 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { scraperService } from '@/lib/services/scraperService';
 
 export function useSystemStatus() {
-  const [isOnline, setIsOnline] = useState<boolean | null>(null); // null = checking
+  const query = useQuery({
+    queryKey: ['system-health'],
+    queryFn: scraperService.checkHealth,
+    refetchInterval: 30000, // every 30s
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
 
-  useEffect(() => {
-    const verifyStatus = async () => {
-      const online = await scraperService.checkHealth();
-      setIsOnline(online);
-    };
-
-    verifyStatus();
-    // Optional: Check every 30 seconds
-    const interval = setInterval(verifyStatus, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return isOnline;
+  return query.data ?? null; // true | false | null
 }

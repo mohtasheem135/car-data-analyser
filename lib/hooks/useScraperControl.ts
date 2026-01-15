@@ -1,59 +1,45 @@
-import { useState, useEffect, useRef } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { scraperService } from '@/lib/services/scraperService';
-import { ScraperLog, ScraperWindow } from '@/lib/types/scraper';
+import { ScraperWindow, ScraperStatusResponse } from '@/lib/types/scraper';
 
 export function useScraperControl() {
-  const [logs, setLogs] = useState<ScraperLog[]>([]);
-  const [jobStatus, setJobStatus] = useState<string>("idle");
-  const [loading, setLoading] = useState(false);
   const logEndRef = useRef<HTMLDivElement>(null);
 
-  // Polling logic
+  // 🔁 Poll scraper status
+  const statusQuery = useQuery<ScraperStatusResponse, Error>({
+    queryKey: ['scraper-status'],
+    queryFn: scraperService.fetchCurrentStatus,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      return data?.status === 'running' ? 3000 : false;
+    },
+    refetchOnWindowFocus: false,
+  });
+
+  // ▶️ Start scrape
+  const startScrapeMutation = useMutation({
+    mutationFn: scraperService.startScrape,
+    onSuccess: () => {
+      statusQuery.refetch(); // kickstart polling
+    },
+  });
+
+  // Auto-scroll logs
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [statusQuery.data?.logs]);
 
-    if (loading || jobStatus === "running" || jobStatus === "cooldown") {
-      interval = setInterval(async () => {
-        try {
-          const data = await scraperService.fetchCurrentStatus();
-          setLogs(data.logs || []);
-          setJobStatus(data.status);
-
-          if (data.status === 'completed' || data.status === 'failed') {
-            setLoading(false);
-            clearInterval(interval);
-          }
-        } catch (err) {
-          console.error("Polling error:", err);
-        }
-      }, 3000);
-    }
-
-    return () => clearInterval(interval);
-  }, [loading, jobStatus]);
-
-  // Command to start scrape
-  const startScrape = async (locations: string[], windows: ScraperWindow[]) => {
-    setLoading(true);
-    setLogs([]); 
-    try {
-      await scraperService.startScrape({
+  return {
+    logs: statusQuery.data?.logs ?? [],
+    jobStatus: statusQuery.data?.status ?? 'idle',
+    loading:
+      statusQuery.isLoading || startScrapeMutation.isPending,
+    startScrape: (locations: string[], windows: ScraperWindow[]) =>
+      startScrapeMutation.mutate({
         locations,
-        windows: windows.filter(w => w.active)
-      });
-      setJobStatus("running");
-    } catch (e) {
-      setLoading(false);
-      throw e;
-    }
+        windows: windows.filter(w => w.active),
+      }),
+    logEndRef,
   };
-
-  // Helper to scroll logs
-  const scrollToBottom = () => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  useEffect(scrollToBottom, [logs]);
-
-  return { logs, jobStatus, loading, startScrape, logEndRef };
 }
