@@ -1,0 +1,1 @@
+export const TARGET_LABELS = ["last_minute", "weekend", "planner"];
