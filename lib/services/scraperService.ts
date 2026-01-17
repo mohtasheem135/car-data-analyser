@@ -1,22 +1,32 @@
 import {
-  ScraperJobSummary,
   JobDetailsResponse,
+  ScraperHistoryResponse,
+  ScraperJob,
   ScraperStatusResponse,
   StartScrapeRequest,
 } from '@/lib/types/scraper';
 import { endpoints } from '@/lib/api/endpoints';
 
 export const scraperService = {
-  fetchHistory: async (): Promise<ScraperJobSummary[]> => {
+  fetchHistory: async (): Promise<ScraperJob[]> => {
     const res = await fetch(endpoints.scraper.history);
     if (!res.ok) throw new Error("Failed to fetch job history");
-    return res.json();
+
+    const data: ScraperHistoryResponse = await res.json();
+    return data.jobs; // ✅ normalize here
   },
 
   fetchJobDetails: async (id: string): Promise<JobDetailsResponse> => {
-    const res = await fetch(endpoints.scraper.jobDetails(id));
-    if (!res.ok) throw new Error(`Job #${id} not found`);
-    return res.json();
+    const res = await fetch(`${endpoints.scraper.history}/${id}`);
+    if (!res.ok) throw new Error("Failed to fetch job details");
+
+    const data = await res.json();
+
+    return {
+      summary: data.summary,
+      segments: data.segments ?? [],
+      logs: data.logs ?? [],
+    };
   },
 
   fetchCurrentStatus: async (): Promise<ScraperStatusResponse> => {

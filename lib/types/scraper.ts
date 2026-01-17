@@ -1,9 +1,15 @@
-export interface ScraperJobSummary {
+// Represents ONE job
+export interface ScraperJob {
   id: number;
-  status: 'running' | 'completed' | 'failed' | 'cooldown';
+  status: "running" | "completed" | "failed" | "cooldown";
   total_locations: number;
   start_time: string;
   end_time: string | null;
+}
+
+// Represents the API RESPONSE
+export interface ScraperHistoryResponse {
+  jobs: ScraperJob[];
 }
 
 export interface ScraperLog {
@@ -20,10 +26,11 @@ export interface ScraperSegment {
 }
 
 export interface JobDetailsResponse {
-  summary: ScraperJobSummary;
-  logs: ScraperLog[];
+  summary: ScraperJob;
   segments: ScraperSegment[];
+  logs: ScraperLog[];
 }
+
 
 export interface ScraperWindow {
   label: string;
