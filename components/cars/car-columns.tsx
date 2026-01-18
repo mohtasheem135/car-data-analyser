@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { CarSummary } from "@/lib/types/car";
 import { formatDateTime } from "@/lib/utils/time-utils";
+import { Star } from "lucide-react";
 
 export const carColumns: ColumnDef<CarSummary>[] = [
   {
@@ -14,7 +15,7 @@ export const carColumns: ColumnDef<CarSummary>[] = [
       return (
         <div className="flex flex-col">
           <span className="font-bold">
-            {car.year} {car.make} {car.model}
+            {car.make} {car.model} {car.year}
           </span>
           <span className="text-xs text-slate-400 font-mono">
             ID: {car.vehicle_id}
@@ -37,28 +38,24 @@ export const carColumns: ColumnDef<CarSummary>[] = [
     ),
   },
   {
-    accessorKey: "history_count",
-    header: "Data Points",
-    cell: ({ getValue }) => {
-      const count = getValue<number>();
+    accessorKey: "completed_trips",
+    header: "Completed Trips",
+    cell: ({ row }) => {
+      console.log("PPP ", row);
+      const completed_trips = `${row.original.completed_trips}`;
       return (
-        <span
-          className={`px-2 py-1 rounded-lg text-xs font-bold border ${
-            count > 1
-              ? "bg-indigo-50 text-indigo-700 border-indigo-100"
-              : "bg-slate-50 text-slate-400 border-slate-100"
-          }`}
-        >
-          {count} {count === 1 ? "Record" : "Records"}
-        </span>
+        <div className="flex items-center">
+          <span>
+            {completed_trips}
+          </span>
+          <span className="ml-2 flex items-center">
+            (
+            {row.original.rating}<Star className="inline ml-1 text-[#FFD700] h-4 w-4" />
+            )
+          </span>
+        </div>
       );
     },
-  },
-  {
-    accessorKey: "scraped_at",
-    header: "Last Sync",
-    cell: ({ getValue }) =>
-      formatDateTime(getValue<string>()),
   },
   {
     id: "actions",

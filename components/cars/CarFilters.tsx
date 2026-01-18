@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useCarFilters } from "@/lib/hooks/useCarFilters";
+import { memo } from "react";
 
 export interface CarListFilters {
   make?: string;
@@ -14,43 +14,29 @@ interface Props {
   onChange: (filters: CarListFilters) => void;
 }
 
-export function CarFilters({ value, onChange }: Props) {
+export const CarFilters = memo(function CarFilters({ value, onChange }: Props) {
   const { data, isLoading } = useCarFilters();
-  const [local, setLocal] = useState<CarListFilters>(value);
-
-  // 🔑 Sync URL → local UI state
-  useEffect(() => {
-    setLocal(value);
-  }, [value]);
-
-  // Push changes up
-  useEffect(() => {
-    onChange(local);
-  }, [local, onChange]);
 
   if (isLoading || !data) {
     return (
-      <div className="text-sm text-slate-400">
-        Loading filters…
-      </div>
+      <div className="text-sm text-slate-400">Loading filters…</div>
     );
   }
 
   return (
-    <div className="flex flex-wrap gap-4 items-end bg-white p-4 rounded-2xl border border-slate-200 mb-6">
-      {/* MAKE */}
+    <div className="flex flex-wrap gap-4 items-end bg-white p-4 rounded-2xl border border-slate-200">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-bold uppercase text-slate-500">
           Make
         </label>
         <select
-          value={local.make ?? ""}
+          value={value.make ?? ""}
           onChange={(e) =>
-            setLocal({ ...local, make: e.target.value || undefined })
+            onChange({ ...value, make: e.target.value || undefined })
           }
-          className="border rounded-lg px-3 py-2 text-sm"
+          className="border rounded-lg px-3 py-2 text-sm min-w-[150px]"
         >
-          <option value="">All</option>
+          <option value="">All Makes</option>
           {data.makes.map((make: string) => (
             <option key={make} value={make}>
               {make}
@@ -59,19 +45,18 @@ export function CarFilters({ value, onChange }: Props) {
         </select>
       </div>
 
-      {/* CITY */}
       <div className="flex flex-col gap-1">
         <label className="text-xs font-bold uppercase text-slate-500">
           City
         </label>
         <select
-          value={local.city ?? ""}
+          value={value.city ?? ""}
           onChange={(e) =>
-            setLocal({ ...local, city: e.target.value || undefined })
+            onChange({ ...value, city: e.target.value || undefined })
           }
-          className="border rounded-lg px-3 py-2 text-sm"
+          className="border rounded-lg px-3 py-2 text-sm min-w-[150px]"
         >
-          <option value="">All</option>
+          <option value="">All Cities</option>
           {data.cities.map((city: string) => (
             <option key={city} value={city}>
               {city}
@@ -80,31 +65,28 @@ export function CarFilters({ value, onChange }: Props) {
         </select>
       </div>
 
-      {/* MIN RATING */}
       <div className="flex flex-col gap-1">
         <label className="text-xs font-bold uppercase text-slate-500">
           Min Rating
         </label>
         <select
-          value={local.minRating ?? ""}
+          value={value.minRating ?? ""}
           onChange={(e) =>
-            setLocal({
-              ...local,
-              minRating: e.target.value
-                ? Number(e.target.value)
-                : undefined,
+            onChange({
+              ...value,
+              minRating: e.target.value ? Number(e.target.value) : undefined,
             })
           }
-          className="border rounded-lg px-3 py-2 text-sm"
+          className="border rounded-lg px-3 py-2 text-sm min-w-[150px]"
         >
-          <option value="">Any</option>
+          <option value="">Any Rating</option>
           {[4, 4.5, 4.8].map((r) => (
             <option key={r} value={r}>
-              {r}+
+              {r}+ Stars
             </option>
           ))}
         </select>
       </div>
     </div>
   );
-}
+});

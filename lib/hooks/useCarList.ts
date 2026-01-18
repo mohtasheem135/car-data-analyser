@@ -13,19 +13,8 @@ interface UseCarListParams {
 }
 
 export function useCarList({ page, limit, filters }: UseCarListParams) {
-  return useQuery<
-    { data: CarSummary[]; meta: { page: number; limit: number; total: number } },
-    Error
-  >({
-    queryKey: [
-  'cars',
-  page,
-  limit,
-  filters?.make ?? '',
-  filters?.city ?? '',
-  filters?.minRating ?? '',
-],
-
+  return useQuery({
+    queryKey: ['cars', page, limit, filters?.make, filters?.city, filters?.minRating],
     queryFn: () =>
       carService.getCars({
         page,
@@ -34,6 +23,7 @@ export function useCarList({ page, limit, filters }: UseCarListParams) {
         city: filters?.city,
         minRating: filters?.minRating,
       }),
-       structuralSharing: false,
+    placeholderData: (prev) => prev, // Keep previous data during loading
+    staleTime: 30000, // 30 seconds
   });
 }

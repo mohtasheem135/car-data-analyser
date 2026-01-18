@@ -1,4 +1,3 @@
-// components/car-details/PriceHistoryTable.tsx
 import { formatDateTime, formatDateRange } from '@/lib/utils/time-utils';
 
 export const PriceHistoryTable = ({ history }: { history: any[] }) => {
@@ -23,8 +22,8 @@ export const PriceHistoryTable = ({ history }: { history: any[] }) => {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                        {history.map((item) => (
-                            <tr key={item.id} className="hover:bg-blue-50/30 transition-colors group">
+                        {history.map((item, index) => (
+                            <tr key={index} className="hover:bg-blue-50/30 transition-colors group">
                                 <td className="p-5 text-xs font-medium text-slate-500">
                                     {formatDateTime(item.scraped_at)}
                                 </td>
